@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+*.log
+.DS_Store
+Thumbs.db
+.tmp/
+docs/demo-frames/
+docs/qa/

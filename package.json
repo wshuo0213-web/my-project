@@ -1,0 +1,22 @@
+{
+  "name": "live-talk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "基于 WebSocket 的实时流式 AI 聊天应用（2026 实验室技术考核 A1）",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tests/session-flow.test.js",
+    "demo": "node scripts/record-demo.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
