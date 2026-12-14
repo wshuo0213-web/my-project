@@ -100,7 +100,7 @@ function createOpenAICompatibleProvider(config) {
     model: config.aiModel,
 
     async *stream(messages, { signal } = {}) {
-      const endpoint = `${config.aiBaseUrl}/chat/completions`;
+      const endpoint = `${config.aiBaseUrl}${config.aiChatPath}`;
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {

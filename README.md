@@ -110,6 +110,7 @@ npm test
 | `AI_PROVIDER` | `auto` | `auto` / `openai` / `mock` |
 | `AI_API_KEY` | 空 | 真实模型 Key；为空且 `AI_PROVIDER=auto` 时使用 Mock |
 | `AI_BASE_URL` | `https://api.openai.com/v1` | OpenAI 兼容端点前缀 |
+| `AI_CHAT_PATH` | `/chat/completions` | Chat Completions 路径；兼容服务路径不同时覆盖 |
 | `AI_MODEL` | `gpt-4o-mini` | 模型名 |
 | `AI_MAX_TOKENS` | `320` | 单次模型输出上限 |
 | `AI_TEMPERATURE` | `0.8` | 采样温度 |

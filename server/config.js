@@ -63,6 +63,10 @@ export function loadConfig({ env = process.env, overrides = {}, rootDir = proces
     aiProvider: provider,
     aiApiKey: (env.AI_API_KEY || '').trim(),
     aiBaseUrl: (env.AI_BASE_URL || 'https://api.openai.com/v1').trim().replace(/\/+$/, ''),
+    aiChatPath: (() => {
+      const raw = (env.AI_CHAT_PATH || '/chat/completions').trim();
+      return raw.startsWith('/') ? raw : `/${raw}`;
+    })(),
     aiModel: env.AI_MODEL || 'gpt-4o-mini',
     aiLabel: (env.AI_PROVIDER_LABEL || '').trim(),
     aiMaxTokens: numberFromEnv(env, 'AI_MAX_TOKENS', 320, { min: 32, max: 4096 }),
