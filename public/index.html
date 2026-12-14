@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="LiveTalk：基于 WebSocket 的实时流式 AI 聊天，支持打断、断点记录、空闲跟进和多会话标签。"
+    />
+    <title>LiveTalk · 实时流式 AI 对话</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('livetalk.theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch (error) {
+          /* localStorage may be unavailable */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <noscript>LiveTalk 需要启用 JavaScript 才能运行。</noscript>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="presentation">
+              <defs>
+                <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#7ff5e6" />
+                  <stop offset="1" stop-color="#3b82f6" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="12" fill="url(#brand-gradient)" />
+              <path
+                d="M12 15.5c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v6c0 2.2-1.8 4-4 4h-4.2L15 29v-3.7c-1.8-.4-3-2-3-4.1z"
+                fill="rgba(6, 25, 32, 0.18)"
+              />
+              <path
+                d="M15.5 20.5v-3M20 21.5v-5M24.5 20.5v-3"
+                fill="none"
+                stroke="#f2fffd"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1>LiveTalk</h1>
+            <p>基于 WebSocket 的实时流式 AI 聊天</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span
+            id="connection-pill"
+            class="status-pill status-connecting"
+            title="WebSocket 连接状态"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="connection-text">连接中…</span>
+          </span>
+          <button
+            id="theme-toggle"
+            class="icon-button"
+            type="button"
+            aria-label="切换到浅色模式"
+            title="切换深色/浅色模式"
+          >
+            <svg
+              class="icon icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4.1" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6" />
+            </svg>
+            <svg
+              class="icon icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.2 15.2A8.4 8.4 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="meta-strip" aria-label="当前运行配置">
+        <span id="provider-chip" class="meta-chip meta-chip-provider">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span id="provider-label">AI 配置加载中</span>
+        </span>
+        <span class="meta-chip">
+          慢速流式 <b id="stream-rate">--</b> 字/秒
+        </span>
+        <span class="meta-chip">
+          静默 <b id="idle-seconds">--</b> 秒主动跟进
+        </span>
+        <span class="meta-chip meta-chip-muted">AI 输出中发送消息即可打断</span>
+      </div>
+
+      <div class="workspace">
+        <div class="tabs-bar">
+          <div id="tabs" class="tabs" role="tablist" aria-label="会话标签"></div>
+          <button
+            id="new-chat-btn"
+            class="new-chat-btn"
+            type="button"
+            title="新建一个独立的会话"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>新对话</span>
+          </button>
+        </div>
+
+        <main class="chat-panel" id="chat-panel">
+          <div id="disconnect-banner" class="banner" hidden>
+            <span class="banner-dot" aria-hidden="true"></span>
+            <span id="disconnect-text">连接已断开，正在重连…</span>
+          </div>
+
+          <div
+            id="messages"
+            class="messages"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+          ></div>
+
+          <button id="scroll-bottom" class="scroll-bottom" type="button" hidden>
+            回到最新
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <div class="composer-wrap">
+            <div id="typing-bar" class="typing-bar" hidden>
+              <span class="typing-dots" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </span>
+              <span id="typing-text">AI 正在输入…</span>
+            </div>
+            <form id="composer" class="composer" autocomplete="off">
+              <label class="sr-only" for="message-input">消息内容</label>
+              <textarea
+                id="message-input"
+                rows="1"
+                placeholder="输入消息，按 Enter 发送；AI 回复中再发一条就能打断它"
+                maxlength="2000"
+              ></textarea>
+              <button id="send-btn" class="send-btn" type="submit" disabled>
+                <span id="send-label">发送</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-8.5L2 8.5 21 3Z" />
+                </svg>
+              </button>
+            </form>
+            <p class="composer-hint">
+              <kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行 ·
+              AI 输出中发送消息即“插话”，旧回复会立即停止
+            </p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
