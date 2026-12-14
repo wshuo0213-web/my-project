@@ -356,7 +356,7 @@ python scripts/build-gif.py
 - [x] 自动化测试通过（Mock + OpenAI 兼容 SSE 适配器）
 - [x] 本地 Git 仓库与真实开发提交记录
 - [x] 3 张真实 AI 交流截图（见最后一节）
-- [ ] 推送至 public GitHub 仓库并提交仓库链接
+- [x] public GitHub 仓库：<https://github.com/wshuo0213-web/my-project>
 
 ## 真实 AI 交流截图
 
